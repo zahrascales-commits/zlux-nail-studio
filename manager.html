@@ -10346,8 +10346,12 @@ function bcPersonCard(p){
   return '<div class="card">'
     + '<div class="card-h"><div>'
     + '<div class="card-t">' + esc(p.name) + '</div>'
-    + '<div class="card-s">Week ' + p.week_index + ' &middot; ' + p.ticked + ' of ' + p.total
-    + ' jobs ticked (' + pct + '%)</div>'
+    /* "0 of 0 jobs ticked" cannot be told apart from her having done nothing.
+       The week is built when she opens the page, so no list means she has not
+       been in yet — which is the thing Zahra actually wants to know. */
+    + '<div class="card-s">Week ' + p.week_index + ' &middot; '
+    + (p.started ? p.ticked + ' of ' + p.total + ' jobs ticked (' + pct + '%)'
+                 : 'she has not opened it yet this week') + '</div>'
     + '</div></div>'
 
     + '<div class="kpi-row" style="margin:0.8rem 0">'
