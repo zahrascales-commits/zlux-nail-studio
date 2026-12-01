@@ -450,6 +450,169 @@
     nav.tabs .tab{font-size:0.6rem}
   }
 
+  /* ══════════════ CONTENT HUB ══════════════
+     Bri's social media tab: what to do today, ideas to tick off, and how to
+     talk on camera. Everything is prefixed .ch- so it cannot collide with
+     the rest of the portal, and it uses the portal's own tokens so it is the
+     same page and not a page inside a page.
+
+     Built for one thumb on a phone in a salon: nothing below 44px tall,
+     nothing that needs two hands, and the sub-tabs stay on screen. */
+  .ch-subs{position:sticky;top:0;z-index:5;display:flex;gap:0.25rem;
+    background:var(--bg);border-bottom:1px solid var(--border);
+    margin:-0.2rem -1rem 1rem;padding:0.5rem 1rem 0}
+  .ch-sub{flex:1 1 0;min-height:44px;background:none;border:0;border-bottom:2px solid transparent;
+    font-family:var(--font);font-size:0.85rem;font-weight:600;color:var(--muted);
+    padding:0.5rem 0.25rem 0.6rem;cursor:pointer;letter-spacing:0.01em}
+  .ch-sub.active{color:var(--ink);border-bottom-color:var(--gold)}
+  .ch-pane{display:none}
+  .ch-pane.active{display:block}
+
+  .ch-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:1rem;margin-bottom:0.85rem;box-shadow:var(--shadow)}
+  .ch-h{font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;margin-bottom:0.7rem}
+  .ch-note{font-size:0.78rem;color:var(--muted);line-height:1.6}
+  .ch-big{font-family:'Cinzel',serif;font-size:1.15rem;color:var(--ink);line-height:1.35}
+
+  /* Weekly counters. The number is the point, so the number is the biggest
+     thing in the row. */
+  .ch-ct{border-top:1px solid var(--line);padding:0.7rem 0 0.75rem}
+  .ch-ct:first-of-type{border-top:0;padding-top:0}
+  .ch-ct-top{display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem}
+  .ch-ct-l{font-size:0.88rem;color:var(--ink);font-weight:600}
+  .ch-ct-n{font-size:0.95rem;color:var(--ink);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ch-ct-n.hit{color:var(--up)}
+  .ch-ct-s{font-size:0.72rem;color:var(--muted);margin-top:0.15rem}
+  .ch-bar{height:6px;border-radius:99px;background:var(--line);margin-top:0.5rem;overflow:hidden}
+  .ch-bar>i{display:block;height:100%;border-radius:99px;background:var(--gold);
+    transition:width 0.25s ease}
+  .ch-bar>i.hit{background:var(--up)}
+
+  /* A day of the week. Shut by default, today open. */
+  .ch-day{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    margin-bottom:0.6rem;overflow:hidden;box-shadow:var(--shadow)}
+  .ch-day.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold-faint),var(--shadow)}
+  .ch-day-h{display:flex;align-items:center;gap:0.6rem;width:100%;min-height:52px;
+    background:none;border:0;padding:0.7rem 0.9rem;cursor:pointer;text-align:left;font-family:var(--font)}
+  .ch-day-t{flex:1 1 auto;min-width:0}
+  .ch-day-n{font-size:0.86rem;font-weight:700;color:var(--ink)}
+  .ch-day-s{font-size:0.72rem;color:var(--muted);margin-top:0.1rem}
+  .ch-day-c{font-size:0.72rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ch-day-c.hit{color:var(--up);font-weight:700}
+  .ch-caret{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+    transform:rotate(45deg);flex:0 0 auto;transition:transform 0.2s;margin-left:0.1rem}
+  .ch-day.open .ch-caret{transform:rotate(-135deg)}
+  .ch-day-b{display:none;padding:0 0.9rem 0.3rem}
+  .ch-day.open .ch-day-b{display:block}
+  .ch-today-pill{font-size:0.56rem;letter-spacing:0.14em;text-transform:uppercase;font-weight:700;
+    color:var(--accent-ink);background:var(--accent-bg);border-radius:99px;padding:0.2rem 0.45rem}
+
+  /* A job. The whole row is the tap target — a 20px box is not. */
+  .ch-item{display:flex;gap:0.7rem;align-items:flex-start;width:100%;min-height:48px;
+    background:none;border:0;border-top:1px solid var(--line);padding:0.7rem 0;
+    text-align:left;cursor:pointer;font-family:var(--font)}
+  .ch-box{flex:0 0 auto;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border-hi);
+    background:var(--card);margin-top:0.05rem;position:relative}
+  .ch-item.done .ch-box{background:var(--up);border-color:var(--up)}
+  .ch-item.done .ch-box::after{content:'';position:absolute;left:6px;top:2px;width:7px;height:12px;
+    border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg)}
+  .ch-item-t{flex:1 1 auto;font-size:0.85rem;color:var(--ink);line-height:1.5}
+  .ch-item.done .ch-item-t{color:var(--muted);text-decoration:line-through}
+  .ch-item.busy{opacity:0.5}
+  .ch-line{display:flex;gap:0.7rem;align-items:flex-start;border-top:1px solid var(--line);
+    padding:0.7rem 0;font-size:0.8rem;color:var(--muted);line-height:1.5;font-style:italic}
+
+  /* Idea banks */
+  .ch-pills{display:flex;gap:0.4rem;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    margin:0 -1rem 0.9rem;padding:0 1rem 0.2rem}
+  .ch-pills::-webkit-scrollbar{display:none}
+  .ch-pill{flex:0 0 auto;min-height:38px;border-radius:99px;border:1px solid var(--border-hi);
+    background:var(--card);color:var(--ink-2);font-family:var(--font);font-size:0.78rem;font-weight:600;
+    padding:0.4rem 0.85rem;cursor:pointer;white-space:nowrap}
+  .ch-pill.active{background:var(--btn-bg);border-color:var(--btn-bg);color:var(--btn-ink)}
+
+  .ch-idea{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    margin-bottom:0.6rem;overflow:hidden;box-shadow:var(--shadow)}
+  .ch-idea-h{display:flex;gap:0.6rem;align-items:flex-start;width:100%;min-height:52px;
+    background:none;border:0;padding:0.8rem 0.9rem;text-align:left;cursor:pointer;font-family:var(--font)}
+  .ch-idea-t{flex:1 1 auto;min-width:0}
+  .ch-idea-n{font-size:0.88rem;font-weight:700;color:var(--ink);line-height:1.35}
+  .ch-idea-k{font-size:0.78rem;color:var(--ink-2);line-height:1.5;margin-top:0.25rem}
+  .ch-idea-k b{font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);
+    display:block;margin-bottom:0.1rem;font-weight:700}
+  .ch-idea-b{display:none;padding:0 0.9rem 0.9rem;border-top:1px solid var(--line);margin-top:0.1rem}
+  .ch-idea.open .ch-idea-b{display:block}
+  .ch-f{margin-top:0.7rem}
+  .ch-f b{font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);
+    display:block;margin-bottom:0.15rem;font-weight:700}
+  .ch-f span{font-size:0.8rem;color:var(--ink-2);line-height:1.6}
+  .ch-mine{flex:0 0 auto;font-size:0.54rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;
+    color:var(--accent-ink);background:var(--accent-bg);border:1px solid rgba(138,106,63,0.25);
+    border-radius:99px;padding:0.2rem 0.45rem;margin-top:0.1rem}
+
+  .ch-btns{display:flex;gap:0.5rem;margin-top:0.9rem;flex-wrap:wrap}
+  .ch-btn{flex:1 1 auto;min-height:46px;border-radius:10px;border:1px solid var(--border-hi);
+    background:var(--card);color:var(--ink);font-family:var(--font);font-size:0.82rem;font-weight:600;
+    padding:0.6rem 0.9rem;cursor:pointer}
+  .ch-btn.go{background:var(--btn-bg);border-color:var(--btn-bg);color:var(--btn-ink)}
+  .ch-btn:disabled{opacity:0.45}
+  .ch-btn.wide{flex:1 1 100%}
+
+  .ch-done-h{width:100%;min-height:44px;background:none;border:0;border-top:1px solid var(--border);
+    padding:0.8rem 0;font-family:var(--font);font-size:0.76rem;font-weight:700;color:var(--muted);
+    text-align:left;cursor:pointer;display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem}
+  .ch-done-b{display:none}
+  .ch-done-b.open{display:block}
+  .ch-done-row{border-top:1px solid var(--line);padding:0.6rem 0;font-size:0.8rem;color:var(--muted)}
+
+  /* Practice ladder */
+  .ch-step{display:flex;gap:0.7rem;align-items:flex-start;border-top:1px solid var(--line);padding:0.65rem 0}
+  .ch-step:first-of-type{border-top:0}
+  .ch-step-n{flex:0 0 auto;width:24px;height:24px;border-radius:99px;border:1.5px solid var(--border-hi);
+    font-size:0.7rem;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center}
+  .ch-step.at .ch-step-n{background:var(--gold);border-color:var(--gold);color:#fff}
+  .ch-step.past .ch-step-n{background:var(--up);border-color:var(--up);color:#fff}
+  .ch-step-t{flex:1 1 auto;font-size:0.84rem;color:var(--ink-2);line-height:1.5;padding-top:0.15rem}
+  .ch-step.at .ch-step-t{color:var(--ink);font-weight:600}
+  .ch-step.past .ch-step-t{color:var(--muted)}
+
+  /* Camera tips, and the "Why these days" note */
+  .ch-acc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    margin-bottom:0.6rem;overflow:hidden;box-shadow:var(--shadow)}
+  .ch-acc-h{display:flex;align-items:center;gap:0.6rem;width:100%;min-height:52px;background:none;border:0;
+    padding:0.8rem 0.9rem;font-family:var(--font);font-size:0.88rem;font-weight:700;color:var(--ink);
+    text-align:left;cursor:pointer}
+  .ch-acc-h>span{flex:1 1 auto}
+  .ch-acc-b{display:none;padding:0 0.9rem 0.9rem}
+  .ch-acc.open .ch-acc-b{display:block}
+  .ch-acc.open .ch-caret{transform:rotate(-135deg)}
+  .ch-tip{border-top:1px solid var(--line);padding:0.6rem 0;font-size:0.82rem;color:var(--ink-2);line-height:1.6}
+
+  /* The weekly report */
+  .ch-fld{margin-bottom:0.85rem}
+  .ch-fld label{display:block;font-size:0.72rem;font-weight:700;color:var(--ink-2);margin-bottom:0.3rem}
+  .ch-in{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--border-hi);
+    background:var(--card);color:var(--ink);font-family:var(--font);font-size:16px;
+    padding:0.6rem 0.75rem}
+  .ch-in:focus{outline:2px solid var(--gold);outline-offset:-1px}
+  textarea.ch-in{min-height:76px;resize:vertical;line-height:1.5}
+  .ch-two{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
+  .ch-ok{font-size:0.78rem;color:var(--up);font-weight:600;margin-top:0.5rem}
+  .ch-bad{font-size:0.78rem;color:var(--danger);font-weight:600;margin-top:0.5rem}
+
+  .ch-empty{background:var(--accent-bg);border:1px solid rgba(138,106,63,0.2);border-radius:var(--radius);
+    padding:0.9rem;font-size:0.8rem;color:var(--accent-ink);line-height:1.6;margin-bottom:0.85rem}
+
+  .ch-weeks{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.9rem}
+  .ch-weeks select{flex:1 1 auto;min-height:44px;border-radius:10px;border:1px solid var(--border-hi);
+    background:var(--card);color:var(--ink);font-family:var(--font);font-size:0.82rem;padding:0 0.7rem}
+
+  @media (max-width:380px){
+    .ch-sub{font-size:0.78rem}
+    .ch-two{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
@@ -494,6 +657,7 @@
     <button class="tab" data-t="clients" onclick="showTab('clients')"><span class="ni" data-i="users"></span><span class="nl nl-long">Clients</span><span class="nl nl-short">Clients</span></button>
     <button class="tab" data-t="inspo" onclick="showTab('inspo')"><span class="ni" data-i="image"></span><span class="nl nl-long">Inspo</span><span class="nl nl-short">Inspo</span></button>
     <button class="tab" data-t="inventory" onclick="showTab('inventory')"><span class="ni" data-i="box"></span><span class="nl nl-long">Inventory</span><span class="nl nl-short">Inventory</span></button>
+    <button class="tab" data-t="content" id="tab-content" hidden onclick="showTab('content')"><span class="ni" data-i="film"></span><span class="nl nl-long">Content</span><span class="nl nl-short">Content</span></button>
   </nav>
   <div class="wrap">
     <section class="panel active" id="panel-schedule">
@@ -547,6 +711,28 @@
       <p style="font-family:'Josefin Sans',sans-serif;font-size:0.76rem;color:var(--muted);margin-bottom:1rem;line-height:1.7;">Photos clients attach when they book — with their name, so you know exactly who wants what and can flag anything that needs ordering.</p>
       <div id="tinspo"><div class="loading">Loading…</div></div>
     </section>
+    <!-- CONTENT HUB — Bri's social media. Hidden for everyone else; the tab
+         button is only revealed once the server says this account owns it. -->
+    <section class="panel" id="panel-content">
+      <div class="ch-subs" role="tablist" aria-label="Content sections">
+        <button class="ch-sub active" data-s="goals" onclick="chSub('goals')" role="tab">Goals</button>
+        <button class="ch-sub" data-s="ideas" onclick="chSub('ideas')" role="tab">Ideas</button>
+        <button class="ch-sub" data-s="camera" onclick="chSub('camera')" role="tab">Camera tips</button>
+      </div>
+
+      <div class="ch-pane active" id="ch-pane-goals">
+        <div id="ch-goals"><div class="loading">Loading&hellip;</div></div>
+      </div>
+
+      <div class="ch-pane" id="ch-pane-ideas">
+        <div class="ch-pills" id="ch-pills"></div>
+        <div id="ch-bank"><div class="loading">Loading&hellip;</div></div>
+      </div>
+
+      <div class="ch-pane" id="ch-pane-camera">
+        <div id="ch-camera"><div class="loading">Loading&hellip;</div></div>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -585,6 +771,7 @@
     users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
     box:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/>',
+    film:'<path d="M15 10l4.55-2.27A1 1 0 0 1 21 8.6v6.8a1 1 0 0 1-1.45.87L15 14"/><rect x="3" y="6" width="12" height="12" rx="2"/>',
   };
   document.querySelectorAll('[data-i]').forEach(function(el){
     if(I[el.dataset.i]) el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+I[el.dataset.i]+'</svg>';
@@ -621,6 +808,7 @@ function enter(){
   const av=document.getElementById('tp-av');
   if(av) av.textContent=String(NAME||'?').trim().charAt(0).toUpperCase();
   loadSchedule();loadMyHours();loadBell();
+  chGate();
   startJobPolling();mountPush();
   // Artists get the same client profile Zahra sees — someone about to do a
   // set needs to know what happened last time.
@@ -707,6 +895,7 @@ function showTab(t){
   if(t==='clients')loadTeamClients();
   if(t==='inspo')loadTeamInspo();
   if(t==='inventory')loadTeamInv();
+  if(t==='content')chBoot();
 }
 
 
@@ -1389,6 +1578,639 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400);}
 
 // Sign-in on load. A ?t= token from a booking notification wins, so tapping
+/* ══════════════ CONTENT HUB ══════════════
+   Bri's social media tab. Three sections: what to do this week, ideas she
+   can tick off, and how to film and talk on camera.
+
+   Two rules this code follows throughout:
+
+   · A TAP ALWAYS DOES SOMETHING VISIBLE. Every button that talks to the
+     server changes on the way out and comes back with the real answer. A
+     checkbox that sits still for a second on salon wifi gets tapped again,
+     and a to-do list that untoggles what you just ticked is worse than a
+     piece of paper.
+
+   · THE SERVER OWNS THE NUMBERS. Ticking a box does not do arithmetic here;
+     it sends the tap and draws whatever counters come back. The counters
+     can be reached from the Goals tab and from the Ideas tab, so working
+     them out in two places is how they end up disagreeing. */
+
+let CH = null;              // the board: week, days, counters, ramp, ladder, report
+let CHBANK = null;          // the idea bank on screen
+let CHBANKKEY = 'tt-video';
+let CHOPEN = {};            // which days are expanded
+let CHIDEA = {};            // which idea cards are expanded
+let CHSUB = 'goals';
+let CHPRE = {};             // "before you post" ticks, this session only
+
+/* Whether this account owns the content hub is the server's answer, not a
+   guess in the page — so adding somebody to CONTENT_OWNERS is enough and
+   nobody has to remember to edit this file too. Cached, because asking on
+   every load would put a request in front of her schedule. */
+function chGate(){
+  const tab = document.getElementById('tab-content');
+  if(!tab) return;
+  let cached = null;
+  try{ cached = localStorage.getItem('zt-content-' + MID); }catch(_){}
+  if(cached === '1'){ tab.hidden = false; return; }
+  if(cached === '0'){ return; }
+  fetch('/api/content?action=board', { headers: hdrN() })
+    .then(function(r){
+      const yes = r.ok;
+      try{ localStorage.setItem('zt-content-' + MID, yes ? '1' : '0'); }catch(_){}
+      if(yes) tab.hidden = false;
+    }).catch(function(){});
+}
+
+function chSub(s){
+  CHSUB = s;
+  document.querySelectorAll('.ch-sub').forEach(function(b){ b.classList.toggle('active', b.dataset.s === s); });
+  document.querySelectorAll('.ch-pane').forEach(function(p){ p.classList.remove('active'); });
+  const pane = document.getElementById('ch-pane-' + s);
+  if(pane) pane.classList.add('active');
+  window.scrollTo(0, 0);
+  if(s === 'ideas' && !CHBANK) chBankLoad(CHBANKKEY);
+  if(s === 'camera') chCamera();
+}
+
+function chBoot(){
+  if(!CH) chLoad('');
+  if(CHSUB === 'ideas' && !CHBANK) chBankLoad(CHBANKKEY);
+  if(CHSUB === 'camera') chCamera();
+}
+
+async function chLoad(week){
+  const el = document.getElementById('ch-goals');
+  try{
+    const r = await fetch('/api/content?action=board' + (week ? '&week=' + encodeURIComponent(week) : ''),
+      { headers: hdrN() });
+    const d = await r.json();
+    if(!r.ok){ el.innerHTML = '<div class="ch-empty">' + tesc(d.error || 'Could not load your week.') + '</div>'; return; }
+    CH = d;
+    // Today open, the rest shut — unless she has already opened something.
+    if(!Object.keys(CHOPEN).length && d.today_day) CHOPEN[d.today_day] = true;
+    chRenderGoals();
+    chPills();
+  }catch(_){
+    el.innerHTML = '<div class="ch-empty">No connection. Your ticks are saved on the server, so nothing is lost '
+      + '&mdash; pull down to try again.</div>';
+  }
+}
+
+function chBarPct(c){
+  if(!c.target) return 100;
+  return Math.min(100, Math.round((c.done / c.target) * 100));
+}
+
+function chCounters(){
+  if(!CH) return '';
+  return CH.counters.map(function(c){
+    const hit = c.target > 0 && c.done >= c.target;
+    const n = c.target > 0 ? (c.done + ' / ' + c.target_label) : String(c.done);
+    return '<div class="ch-ct">'
+      + '<div class="ch-ct-top"><div class="ch-ct-l">' + tesc(c.label) + '</div>'
+      + '<div class="ch-ct-n' + (hit ? ' hit' : '') + '">' + tesc(n) + '</div></div>'
+      + '<div class="ch-ct-s">' + tesc(c.note) + '</div>'
+      + (c.target > 0
+          ? '<div class="ch-bar"><i class="' + (hit ? 'hit' : '') + '" style="width:' + chBarPct(c) + '%"></i></div>'
+          : '')
+      + '</div>';
+  }).join('');
+}
+
+function chRenderGoals(){
+  const el = document.getElementById('ch-goals');
+  if(!el || !CH) return;
+  const ramp = CH.ramp;
+  const weeks = CH.weeks || [];
+
+  let h = '';
+
+  /* Past weeks, only once there is a past week to look at. */
+  if(weeks.length > 1){
+    h += '<div class="ch-weeks"><select onchange="chLoad(this.value)" aria-label="Which week">'
+      + weeks.map(function(w){
+          return '<option value="' + tesc(w.week_start) + '"' + (w.week_start === CH.week_start ? ' selected' : '') + '>'
+            + (w.current ? 'This week' : 'Week of ' + tesc(w.label))
+            + ' · ' + w.done + '/' + w.total + ' done</option>';
+        }).join('')
+      + '</select></div>';
+  }
+
+  /* Weekly targets */
+  h += '<div class="ch-card">'
+    + '<div class="ch-h">' + (CH.is_current_week ? 'This week' : 'Week of ' + tesc(CH.week_label.split(' – ')[0])) + '</div>'
+    + chCounters()
+    + '</div>';
+
+  /* The creativity ramp */
+  h += '<div class="ch-card">'
+    + '<div class="ch-h">Your own ideas</div>'
+    + '<div class="ch-big">' + (ramp.target
+        ? 'Your ideas this week: ' + ramp.done + ' of ' + ramp.target
+        : 'Week 1 — use the examples') + '</div>'
+    + '<div class="ch-note" style="margin-top:0.55rem">' + tesc(ramp.copy) + '</div>'
+    + '</div>';
+
+  /* The seven days */
+  h += (CH.days || []).map(chDayCard).join('');
+
+  /* Why the week is shaped like this */
+  h += '<div class="ch-acc" id="ch-why">'
+    + '<button class="ch-acc-h" onclick="chAcc(this)"><span>Why these days</span><i class="ch-caret"></i></button>'
+    + '<div class="ch-acc-b">'
+    + ['5 videos a week sits inside the 2–5 per week range that Buffer’s study of TikTok accounts tied '
+       + 'to the largest view increases. More than that tends to lower quality.',
+       'TikTok engagement is strongest on Sunday mornings and Monday around 1 PM; weekends do well.',
+       'Instagram does best on weekdays at 9 AM and 6 PM. Friday is its weakest day, so Friday has no feed post.',
+       'Instagram carousels get a second chance: Instagram resurfaces them to people who scrolled past, '
+       + 'showing slide 2.',
+       'Posting time matters less than the hook. After 4 weeks, check TikTok Studio and Instagram Insights for '
+       + 'when ZOLA’s own followers are active and move the times to match.',
+      ].map(function(t){ return '<div class="ch-tip">' + tesc(t) + '</div>'; }).join('')
+    + '<div class="ch-tip" style="color:var(--muted)">Content filmed this week posts next week. '
+    + 'You always work one week ahead.</div>'
+    + '</div></div>';
+
+  /* The weekly report */
+  h += chReportCard();
+
+  el.innerHTML = h;
+}
+
+function chDayCard(d){
+  const open = !!CHOPEN[d.day];
+  const allDone = d.total_count > 0 && d.open_count === 0;
+  return '<div class="ch-day' + (d.is_today ? ' today' : '') + (open ? ' open' : '') + '" id="ch-day-' + d.day + '">'
+    + '<button class="ch-day-h" onclick="chDay(' + d.day + ')">'
+    + '<div class="ch-day-t">'
+    + '<div class="ch-day-n">' + tesc(d.label) + '</div>'
+    + '<div class="ch-day-s">' + tesc(d.name) + '</div>'
+    + '</div>'
+    + (d.is_today ? '<span class="ch-today-pill">Today</span>' : '')
+    + '<div class="ch-day-c' + (allDone ? ' hit' : '') + '">'
+    + (allDone ? 'Done' : (d.total_count - d.open_count) + '/' + d.total_count) + '</div>'
+    + '<i class="ch-caret"></i>'
+    + '</button>'
+    + '<div class="ch-day-b">'
+    + d.items.map(function(it){
+        if(it.kind === 'note'){
+          return '<div class="ch-line"><span>' + tesc(it.title) + '</span></div>';
+        }
+        return '<button class="ch-item' + (it.done ? ' done' : '') + '" id="ch-item-' + it.id + '" '
+          + 'onclick="chTask(' + it.id + ')" aria-pressed="' + (it.done ? 'true' : 'false') + '">'
+          + '<span class="ch-box"></span><span class="ch-item-t">' + tesc(it.title) + '</span></button>';
+      }).join('')
+    + '</div></div>';
+}
+
+function chDay(n){
+  CHOPEN[n] = !CHOPEN[n];
+  const el = document.getElementById('ch-day-' + n);
+  if(el) el.classList.toggle('open', !!CHOPEN[n]);
+}
+
+function chAcc(btn){
+  const box = btn.closest('.ch-acc');
+  if(box) box.classList.toggle('open');
+}
+
+/* Ticking a job. The row greys out on the way there and the counters are
+   redrawn from what comes back, so the number on screen is always the
+   number on the server. */
+async function chTask(id){
+  const row = document.getElementById('ch-item-' + id);
+  if(!row || row.classList.contains('busy')) return;
+  const was = row.classList.contains('done');
+  row.classList.add('busy');
+  try{
+    const r = await fetch('/api/content?action=task', { method:'POST', headers: hdrN(),
+      body: JSON.stringify({ id: id, done: !was }) });
+    const d = await r.json();
+    row.classList.remove('busy');
+    if(!r.ok || !d.ok){
+      // Say so rather than pretending. The box stays where it really is.
+      row.classList.toggle('done', was);
+      alert(d.message || d.error || 'That did not save. Try again.');
+      return;
+    }
+    row.classList.toggle('done', !!d.done);
+    row.setAttribute('aria-pressed', d.done ? 'true' : 'false');
+    // Keep the day header count and the week counters honest.
+    if(CH && d.counters){
+      CH.counters = d.counters;
+      for(const day of CH.days){
+        for(const it of day.items) if(it.id === id) it.done = !!d.done;
+        day.open_count = day.items.filter(function(x){ return x.kind !== 'note' && !x.done; }).length;
+      }
+      chRefreshCounters();
+      chRefreshDayCount();
+    }
+  }catch(_){
+    row.classList.remove('busy');
+    row.classList.toggle('done', was);
+    alert('No connection. Nothing was saved.');
+  }
+}
+
+/* Redrawing only the counters, not the list — redrawing the list would shut
+   the day she is looking at. */
+function chRefreshCounters(){
+  const card = document.querySelector('#ch-goals .ch-card .ch-ct');
+  if(!card) return;
+  const holder = card.parentElement;
+  holder.innerHTML = '<div class="ch-h">'
+    + (CH.is_current_week ? 'This week' : 'Week of ' + tesc(CH.week_label.split(' – ')[0])) + '</div>'
+    + chCounters();
+}
+function chRefreshDayCount(){
+  for(const d of CH.days){
+    const box = document.getElementById('ch-day-' + d.day);
+    if(!box) continue;
+    const c = box.querySelector('.ch-day-c');
+    if(!c) continue;
+    const allDone = d.total_count > 0 && d.open_count === 0;
+    c.className = 'ch-day-c' + (allDone ? ' hit' : '');
+    c.textContent = allDone ? 'Done' : (d.total_count - d.open_count) + '/' + d.total_count;
+  }
+}
+
+/* ── IDEAS ──────────────────────────────────────────────────────────── */
+const CHBANKS = [
+  { key:'tt-video',    label:'TikTok videos' },
+  { key:'tt-photo',    label:'TikTok photo posts' },
+  { key:'tt-story',    label:'TikTok stories' },
+  { key:'ig-reel',     label:'Instagram Reels' },
+  { key:'ig-carousel', label:'Instagram carousels' },
+  { key:'ig-story',    label:'Instagram stories' },
+];
+
+function chPills(){
+  const el = document.getElementById('ch-pills');
+  if(!el) return;
+  el.innerHTML = CHBANKS.map(function(b){
+    return '<button class="ch-pill' + (b.key === CHBANKKEY ? ' active' : '') + '" '
+      + 'onclick="chBankLoad(\'' + b.key + '\')">' + tesc(b.label) + '</button>';
+  }).join('');
+}
+
+async function chBankLoad(key){
+  CHBANKKEY = key;
+  CHIDEA = {};
+  chPills();
+  const el = document.getElementById('ch-bank');
+  el.innerHTML = '<div class="loading">Loading&hellip;</div>';
+  try{
+    const r = await fetch('/api/content?action=ideas&bank=' + encodeURIComponent(key), { headers: hdrN() });
+    const d = await r.json();
+    if(!r.ok){ el.innerHTML = '<div class="ch-empty">' + tesc(d.error || 'Could not load those ideas.') + '</div>'; return; }
+    CHBANK = d;
+    chRenderBank();
+  }catch(_){
+    el.innerHTML = '<div class="ch-empty">No connection. Try again in a moment.</div>';
+  }
+}
+
+function chRenderBank(){
+  const el = document.getElementById('ch-bank');
+  const d = CHBANK;
+  if(!el || !d) return;
+
+  let h = '<div class="ch-btns" style="margin-top:0">'
+    + '<button class="ch-btn" id="ch-new" onclick="chIdeasNew(this)">New ideas</button>'
+    + '<button class="ch-btn" onclick="chAddOpen()">Add my own idea</button>'
+    + '</div>'
+    + '<div id="ch-add"></div>';
+
+  if(d.empty){
+    h += '<div class="ch-empty">You have used every idea in ' + tesc(d.label) + '. '
+      + 'Add your own above, or ask Zahra to open this bank back up.</div>';
+  }
+
+  h += (d.ideas || []).map(chIdeaCard).join('');
+
+  if((d.done_this_week || []).length){
+    h += '<button class="ch-done-h" onclick="chDoneToggle(this)">'
+      + 'Done this week (' + d.done_this_week.length + ')<i class="ch-caret"></i></button>'
+      + '<div class="ch-done-b">'
+      + d.done_this_week.map(function(i){
+          return '<div class="ch-done-row">' + tesc(i.title) + '</div>';
+        }).join('')
+      + '</div>';
+  }
+  el.innerHTML = h;
+}
+
+function chDoneToggle(btn){
+  const b = btn.nextElementSibling;
+  if(b) b.classList.toggle('open');
+  btn.classList.toggle('open');
+  const c = btn.querySelector('.ch-caret');
+  if(c) c.style.transform = b && b.classList.contains('open') ? 'rotate(-135deg)' : 'rotate(45deg)';
+}
+
+function chIdeaCard(i){
+  const open = !!CHIDEA[i.id];
+  return '<div class="ch-idea' + (open ? ' open' : '') + '" id="ch-i-' + i.id + '">'
+    + '<button class="ch-idea-h" onclick="chIdeaOpen(' + i.id + ')">'
+    + '<div class="ch-idea-t">'
+    + '<div class="ch-idea-n">' + tesc(i.title) + '</div>'
+    + (i.hook ? '<div class="ch-idea-k"><b>Hook</b>' + tesc(i.hook) + '</div>' : '')
+    + '</div>'
+    + (i.mine ? '<span class="ch-mine">Your idea</span>' : '')
+    + '<i class="ch-caret"></i>'
+    + '</button>'
+    + '<div class="ch-idea-b">'
+    + (i.shots   ? '<div class="ch-f"><b>Shots</b><span>' + tesc(i.shots) + '</span></div>' : '')
+    + (i.caption ? '<div class="ch-f"><b>Caption</b><span>' + tesc(i.caption) + '</span></div>' : '')
+    + (i.length  ? '<div class="ch-f"><b>Length</b><span>' + tesc(i.length) + '</span></div>' : '')
+    + '<div class="ch-btns">'
+    + '<button class="ch-btn go" onclick="chIdeaDone(' + i.id + ',this)">Mark done</button>'
+    + '<button class="ch-btn" onclick="chIdeaSkip(' + i.id + ',this)">Skip</button>'
+    + '</div>'
+    + '</div></div>';
+}
+
+function chIdeaOpen(id){
+  CHIDEA[id] = !CHIDEA[id];
+  const el = document.getElementById('ch-i-' + id);
+  if(el) el.classList.toggle('open', !!CHIDEA[id]);
+}
+
+async function chIdeaDone(id, btn){
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const r = await fetch('/api/content?action=idea_done', { method:'POST', headers: hdrN(),
+      body: JSON.stringify({ id: id }) });
+    const d = await r.json();
+    if(!r.ok || !d.ok){ btn.disabled = false; btn.textContent = 'Mark done';
+      alert(d.message || d.error || 'That did not save.'); return; }
+    if(d.state){ CHBANK = d.state; chRenderBank(); }
+    if(d.counters && CH){ CH.counters = d.counters; }
+    // Marking an idea posted is the same post as the job on the list, so the
+    // list is reloaded rather than left disagreeing with the counter.
+    if(d.ticked) chLoad(CH ? CH.week_start : '');
+  }catch(_){
+    btn.disabled = false; btn.textContent = 'Mark done';
+    alert('No connection. Nothing was saved.');
+  }
+}
+
+async function chIdeaSkip(id, btn){
+  btn.disabled = true; btn.textContent = 'Swapping…';
+  try{
+    const r = await fetch('/api/content?action=idea_skip', { method:'POST', headers: hdrN(),
+      body: JSON.stringify({ id: id }) });
+    const d = await r.json();
+    if(!r.ok || !d.ok){ btn.disabled = false; btn.textContent = 'Skip'; return; }
+    if(d.state){ CHBANK = d.state; chRenderBank(); }
+  }catch(_){ btn.disabled = false; btn.textContent = 'Skip'; }
+}
+
+async function chIdeasNew(btn){
+  btn.disabled = true; btn.textContent = 'Finding ideas…';
+  try{
+    const r = await fetch('/api/content?action=ideas_new', { method:'POST', headers: hdrN(),
+      body: JSON.stringify({ bank: CHBANKKEY }) });
+    const d = await r.json();
+    if(d.state){ CHBANK = d.state; chRenderBank(); }
+    else { btn.disabled = false; btn.textContent = 'New ideas'; }
+  }catch(_){ btn.disabled = false; btn.textContent = 'New ideas'; }
+}
+
+function chAddOpen(){
+  const el = document.getElementById('ch-add');
+  if(!el) return;
+  if(el.innerHTML){ el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="ch-card">'
+    + '<div class="ch-h">Your idea</div>'
+    + '<div class="ch-fld"><label for="ch-a-t">Title</label>'
+    + '<input class="ch-in" id="ch-a-t" placeholder="What is it?" /></div>'
+    + '<div class="ch-fld"><label for="ch-a-h">Hook &mdash; the first line on screen</label>'
+    + '<input class="ch-in" id="ch-a-h" placeholder="The first thing they see or hear" /></div>'
+    + '<div class="ch-fld"><label for="ch-a-s">Shots</label>'
+    + '<textarea class="ch-in" id="ch-a-s" placeholder="What you film, in order"></textarea></div>'
+    + '<div class="ch-fld"><label for="ch-a-c">Caption</label>'
+    + '<textarea class="ch-in" id="ch-a-c" placeholder="What you write under it"></textarea></div>'
+    + '<div class="ch-btns">'
+    + '<button class="ch-btn go" onclick="chAddSave(this)">Save my idea</button>'
+    + '<button class="ch-btn" onclick="chAddOpen()">Cancel</button>'
+    + '</div><div id="ch-a-msg"></div></div>';
+  const t = document.getElementById('ch-a-t');
+  if(t) t.focus();
+}
+
+async function chAddSave(btn){
+  const v = function(id){ const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  const msg = document.getElementById('ch-a-msg');
+  if(!v('ch-a-t')){ if(msg) msg.innerHTML = '<div class="ch-bad">Give it a title so you recognise it later.</div>'; return; }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const r = await fetch('/api/content?action=idea_add', { method:'POST', headers: hdrN(),
+      body: JSON.stringify({ bank: CHBANKKEY, title: v('ch-a-t'), hook: v('ch-a-h'),
+        shots: v('ch-a-s'), caption: v('ch-a-c') }) });
+    const d = await r.json();
+    if(!r.ok || !d.ok){ btn.disabled = false; btn.textContent = 'Save my idea';
+      if(msg) msg.innerHTML = '<div class="ch-bad">' + tesc(d.message || d.error || 'That did not save.') + '</div>';
+      return; }
+    if(d.state){ CHBANK = d.state; chRenderBank(); }
+    // It counts toward the ramp, so that number is reloaded with it.
+    chLoad(CH ? CH.week_start : '');
+  }catch(_){
+    btn.disabled = false; btn.textContent = 'Save my idea';
+    if(msg) msg.innerHTML = '<div class="ch-bad">No connection. Nothing was saved.</div>';
+  }
+}
+
+/* ── THE WEEKLY REPORT ──────────────────────────────────────────────── */
+const CHREPORT = [
+  ['videos_posted', 'Videos posted', 'num'],
+  ['top_video_views', 'Views on your top video', 'num'],
+  ['top_video_link', 'Top video (link)', 'url'],
+  ['avg_watch_seconds', 'TikTok average watch time (seconds)', 'dec'],
+  ['new_tiktok_followers', 'New TikTok followers', 'num'],
+  ['new_instagram_followers', 'New Instagram followers', 'num'],
+  ['stories_posted', 'Stories posted', 'num'],
+  ['dms_and_bookings', 'DMs and bookings from social', 'num'],
+  ['what_worked', 'What worked', 'text'],
+  ['what_next', 'What to try next week', 'text'],
+];
+
+function chReportCard(){
+  const rep = (CH && CH.report) || {};
+  let h = '<div class="ch-card" id="ch-report">'
+    + '<div class="ch-h">Weekly report</div>'
+    + '<div class="ch-note" style="margin-bottom:0.9rem">Fill this in on Sunday. '
+    + (rep.saved ? 'Saved — you can change it any time.' : 'Zahra reads every one of these.')
+    + '</div>';
+
+  h += '<div class="ch-two">';
+  for(const [f, label, kind] of CHREPORT){
+    if(kind === 'text' || kind === 'url') continue;
+    h += '<div class="ch-fld"><label for="ch-r-' + f + '">' + tesc(label) + '</label>'
+      + '<input class="ch-in" id="ch-r-' + f + '" type="number" inputmode="' + (kind === 'dec' ? 'decimal' : 'numeric') + '" '
+      + (kind === 'dec' ? 'step="0.1" ' : 'step="1" ') + 'min="0" value="' + tesc(rep[f] || 0) + '" /></div>';
+  }
+  h += '</div>';
+
+  for(const [f, label, kind] of CHREPORT){
+    if(kind === 'url'){
+      h += '<div class="ch-fld"><label for="ch-r-' + f + '">' + tesc(label) + '</label>'
+        + '<input class="ch-in" id="ch-r-' + f + '" type="url" inputmode="url" placeholder="Paste the link" '
+        + 'value="' + tesc(rep[f] || '') + '" /></div>';
+    }
+    if(kind === 'text'){
+      h += '<div class="ch-fld"><label for="ch-r-' + f + '">' + tesc(label) + '</label>'
+        + '<textarea class="ch-in" id="ch-r-' + f + '" placeholder="A sentence is plenty">'
+        + tesc(rep[f] || '') + '</textarea></div>';
+    }
+  }
+
+  h += '<div class="ch-btns"><button class="ch-btn go wide" onclick="chSaveReport(this)">'
+    + (rep.saved ? 'Update the report' : 'Send the report') + '</button></div>'
+    + '<div id="ch-r-msg"></div></div>';
+  return h;
+}
+
+async function chSaveReport(btn){
+  const body = { week_start: CH ? CH.week_start : '' };
+  for(const [f, , kind] of CHREPORT){
+    const e = document.getElementById('ch-r-' + f);
+    if(!e) continue;
+    body[f] = (kind === 'text' || kind === 'url') ? e.value.trim() : (Number(e.value) || 0);
+  }
+  const msg = document.getElementById('ch-r-msg');
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const r = await fetch('/api/content?action=save_report', { method:'POST', headers: hdrN(),
+      body: JSON.stringify(body) });
+    const d = await r.json();
+    btn.disabled = false; btn.textContent = label;
+    if(!r.ok || !d.ok){
+      if(msg) msg.innerHTML = '<div class="ch-bad">' + tesc(d.error || 'That did not save.') + '</div>';
+      return;
+    }
+    if(CH) CH.report = d.report;
+    if(msg) msg.innerHTML = '<div class="ch-ok">Saved ✦</div>';
+    // Filling it in finishes Sunday's job, so the list is reloaded to show it.
+    chLoad(CH ? CH.week_start : '');
+  }catch(_){
+    btn.disabled = false; btn.textContent = label;
+    if(msg) msg.innerHTML = '<div class="ch-bad">No connection. Nothing was saved.</div>';
+  }
+}
+
+/* ── CAMERA TIPS ─────────────────────────────────────────────────────── */
+const CHTIPS = [
+  ['Talking on camera', [
+    'Use 3 lines: the hook, the answer, "Book through the link in bio."',
+    'Write the hook down. Say it once out loud before filming.',
+    'Talk to one person, a client you like, never "everyone."',
+    'Speak a little slower and louder than normal.',
+    'Film 3 takes. Post the best one. Never film more than 5.',
+    'Mistakes in the middle are fine. Cut them in editing.',
+    'Start talking in the first second. No "hi guys."',
+  ]],
+  ['Eye contact', [
+    'Look at the lens, not at your face on the screen.',
+    'Put a small sticker next to the lens as your target.',
+    'Look down at the nails when you show them, then back to the lens for the last line.',
+  ]],
+  ['Posture', [
+    'Sit or stand tall, shoulders down and back.',
+    'Chin slightly down, face slightly toward the light.',
+    'Keep your hands still unless they are showing nails.',
+  ]],
+  ['Angles', [
+    'Phone at eye level or a little above. Never below the chin.',
+    'Nails from above: phone straight overhead, 90 degrees.',
+    'Nails from the side: 45 degrees, phone close.',
+    'Use a tripod or phone arm for every process video.',
+    'Film vertical, 9:16, always.',
+  ]],
+  ['Lighting', [
+    'Face the window or the light. Never stand with a window behind you.',
+    'Turn off the overhead light if it makes shadows under the eyes.',
+    'Use the same light for every finished-set photo so the grid matches.',
+    'Wipe the camera lens before every shoot.',
+  ]],
+  ['Sound', [
+    'Film in a quiet moment. Turn off music in the suite while recording.',
+    'For ASMR videos, hold the phone close to the file.',
+    'Trending audio goes at low volume under any talking.',
+  ]],
+  ['Editing', [
+    'The first frame is the best frame: the finished set or the most satisfying moment.',
+    'Text on screen in the first second.',
+    'Cut every pause.',
+    '15–30 seconds is the default length.',
+    'Captions on every video that has talking.',
+  ]],
+];
+
+const CHPRELIST = [
+  'Strongest frame first',
+  'Text on screen in the first second',
+  'Captions readable on a phone',
+  'Client said yes to being filmed',
+  'Caption and booking line written',
+  'Zahra approved it',
+];
+
+function chCamera(){
+  const el = document.getElementById('ch-camera');
+  if(!el) return;
+  const lad = (CH && CH.ladder) || null;
+
+  let h = '';
+
+  if(lad){
+    h += '<div class="ch-card">'
+      + '<div class="ch-h">Practice ladder · step ' + lad.step + ' of ' + lad.of + '</div>'
+      + '<div class="ch-big">' + tesc(lad.text) + '</div>'
+      + '<div class="ch-note" style="margin:0.6rem 0 0.9rem">' + tesc(lad.copy) + '</div>'
+      + lad.steps.map(function(s, i){
+          const n = i + 1;
+          const cls = n < lad.step ? 'past' : (n === lad.step ? 'at' : '');
+          return '<div class="ch-step ' + cls + '"><div class="ch-step-n">' + n + '</div>'
+            + '<div class="ch-step-t">' + tesc(s) + '</div></div>';
+        }).join('')
+      + '<div class="ch-note" style="margin-top:0.8rem;color:var(--muted)">One step every 2 weeks. '
+      + 'Zahra moves you up when you are ready.</div>'
+      + '</div>';
+  }
+
+  h += CHTIPS.map(function(sec){
+    return '<div class="ch-acc">'
+      + '<button class="ch-acc-h" onclick="chAcc(this)"><span>' + tesc(sec[0]) + '</span><i class="ch-caret"></i></button>'
+      + '<div class="ch-acc-b">'
+      + sec[1].map(function(t){ return '<div class="ch-tip">' + tesc(t) + '</div>'; }).join('')
+      + '</div></div>';
+  }).join('');
+
+  /* Before you post. Ticks are for right now, not a record — they clear
+     when the page reloads, which is what a pre-flight check should do. */
+  h += '<div class="ch-acc open">'
+    + '<button class="ch-acc-h" onclick="chAcc(this)"><span>Before you post</span><i class="ch-caret"></i></button>'
+    + '<div class="ch-acc-b" id="ch-pre">' + chPreList() + '</div></div>';
+
+  el.innerHTML = h;
+}
+
+function chPreList(){
+  return CHPRELIST.map(function(t, i){
+    return '<button class="ch-item' + (CHPRE[i] ? ' done' : '') + '" onclick="chPreTick(' + i + ')">'
+      + '<span class="ch-box"></span><span class="ch-item-t">' + tesc(t) + '</span></button>';
+  }).join('');
+}
+
+function chPreTick(i){
+  CHPRE[i] = !CHPRE[i];
+  const el = document.getElementById('ch-pre');
+  if(el) el.innerHTML = chPreList();
+}
+
 // the text lands on the schedule instead of a PIN pad; otherwise fall back to
 // the saved session. Either way the session persists in localStorage, so she
 // only ever types her PIN once.

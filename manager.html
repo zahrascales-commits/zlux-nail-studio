@@ -1382,6 +1382,7 @@
         <button class="tab" data-tab="mkt" onclick="showTab('mkt')"><span class="nl">Marketing home</span></button>
         <button class="tab" data-tab="bf" onclick="showTab('bf')"><span class="nl">Black Friday</span><span class="nav-new">New</span></button>
         <button class="tab" data-tab="social" onclick="showTab('social')"><span class="nl">Social media</span><span class="nav-new">New</span></button>
+        <button class="tab" data-tab="bricontent" onclick="showTab('bricontent')"><span class="nl">Bri’s content</span><span class="nav-new">New</span></button>
         <button class="tab" data-tab="marketing" onclick="showTab('marketing')"><span class="nl">Email &amp; text campaigns</span></button>
         <button class="tab" data-tab="autoemail" onclick="showTab('autoemail')"><span class="nl">Automated emails</span></button>
         <button class="tab" data-tab="maillog" onclick="showTab('maillog')"><span class="nl">Emails sent</span></button>
@@ -1575,6 +1576,21 @@
         <button class="btn btn-ghost btn-sm" onclick="loadSocial()">&#8635; Refresh</button>
       </div>
       <div id="sc-body"><div class="ny-sub" style="padding:1rem;">Loading&hellip;</div></div>
+    </section>
+
+    <section class="panel" id="panel-bricontent">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Bri’s Content</div>
+          <div class="page-desc">
+            Her week, what she ticked off, what she reported, and how far up the camera
+            ladder she is. The idea banks she picks from are at the bottom &mdash; you can add,
+            edit, retire and reopen anything in them.
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadBriContent()">&#8635; Refresh</button>
+      </div>
+      <div id="bc-body"><div class="ny-sub" style="padding:1rem;">Loading&hellip;</div></div>
     </section>
 
     <section class="panel" id="panel-recap">
@@ -3752,6 +3768,7 @@ const TAB_LOADERS = {
   charge:     () => loadCharge(),
   recap:      () => loadRecap(),
   social:     () => loadSocial(),
+  bricontent: () => loadBriContent(),
   bf:         () => loadBF(),
   deposits:   () => loadDeposits(),
   inventory:  () => loadInventory(),
@@ -10239,6 +10256,360 @@ const SC_BAND_COLOUR = {
 };
 
 function scNum(n){ return Number(n||0).toLocaleString('en-US'); }
+
+/* ══════════════ BRI'S CONTENT (owner view) ══════════════
+   Her week, her report, her place on the camera ladder, and the idea banks
+   she picks from. Read-only until Zahra touches a control, and nothing on
+   this screen destroys anything: retiring an idea hides it and resetting a
+   bank brings ideas back. */
+let BC = null;          // the admin payload
+let BCBANK = null;      // the bank being edited, if any
+let BCEDIT = {};        // which ideas are open for editing
+
+async function loadBriContent(){
+  const el = document.getElementById('bc-body');
+  if(!el) return;
+  try{
+    const r = await api('/api/content?action=admin');
+    const d = await r.json();
+    if(!r.ok){ el.innerHTML = '<div class="card"><div class="ny-sub">'
+      + esc(d.error || 'Could not load that.') + '</div></div>'; return; }
+    BC = d;
+    renderBriContent();
+  }catch(_){
+    el.innerHTML = '<div class="card"><div class="ny-sub">No connection. Nothing was changed.</div></div>';
+  }
+}
+
+function renderBriContent(){
+  const el = document.getElementById('bc-body');
+  const d = BC;
+  if(!el || !d) return;
+
+  let h = '';
+
+  /* The banner the brief asks for: only when a bank has actually run thin
+     AND there is no key to refill it with. Both conditions, or it is noise. */
+  if(d.low_banks && d.low_banks.length && !d.ai_key_saved){
+    h += '<div class="card" style="border-color:#D0A24C;background:#FFFBF2">'
+      + '<div class="card-t">Idea bank running low for ' + esc(d.low_banks.join(', ')) + '</div>'
+      + '<div class="ny-sub" style="margin-top:0.35rem">Add ideas below, or save an Anthropic key in '
+      + 'Settings and these banks fill themselves. Nothing breaks either way &mdash; she keeps seeing '
+      + 'the ideas already there.</div></div>';
+  }
+
+  if(!d.people.length){
+    h += '<div class="card"><div class="ny-sub">Nobody is set up for content yet. '
+      + 'Set CONTENT_OWNERS in Vercel to the artist&rsquo;s team id.</div></div>';
+  }
+
+  for(const p of d.people){
+    h += bcPersonCard(p);
+  }
+
+  /* The six banks */
+  h += '<div class="card"><div class="card-t">Idea banks</div>'
+    + '<div class="ny-sub" style="margin:0.3rem 0 0.8rem">Story banks recycle on their own after four '
+    + 'weeks, because she posts seven stories a week and there are only eight ideas. Video, Reel, '
+    + 'carousel and photo-post ideas retire once she has used them &mdash; reopen a bank to bring '
+    + 'them back.</div>'
+    + '<div class="tbl-wrap"><table class="tbl"><thead><tr>'
+    + '<th>Bank</th><th>Spare</th><th>In all</th><th></th></tr></thead><tbody>'
+    + d.banks.map(function(b){
+        return '<tr>'
+          + '<td>' + esc(b.label) + (b.recycles ? ' <span class="pill">recycles</span>' : '') + '</td>'
+          + '<td' + (b.low ? ' style="color:#B42318;font-weight:700"' : '') + '>' + b.left + '</td>'
+          + '<td>' + b.total + '</td>'
+          + '<td style="white-space:nowrap">'
+          + '<button class="btn btn-ghost btn-sm" onclick="bcOpenBank(\'' + b.bank + '\')">Open</button> '
+          + '<button class="btn btn-ghost btn-sm" onclick="bcReset(\'' + b.bank + '\',this)">Reopen all</button>'
+          + (d.ai_key_saved
+              ? ' <button class="btn btn-ghost btn-sm" onclick="bcGenerate(\'' + b.bank + '\',this)">Write 10</button>'
+              : '')
+          + '</td></tr>';
+      }).join('')
+    + '</tbody></table></div>'
+    + '<div class="ny-sub" style="margin-top:0.7rem">'
+    + (d.ai_key_saved
+        ? 'An Anthropic key is saved, so &ldquo;New ideas&rdquo; can write fresh ones when a bank runs thin.'
+        : 'No Anthropic key is saved, so the banks only ever hold what you and Bri put in them.')
+    + '</div></div>'
+    + '<div id="bc-bank"></div>';
+
+  el.innerHTML = h;
+  if(BCBANK) bcOpenBank(BCBANK);
+}
+
+function bcPersonCard(p){
+  const pct = p.total ? Math.round((p.ticked / p.total) * 100) : 0;
+  const rep = p.report || {};
+  return '<div class="card">'
+    + '<div class="card-h"><div>'
+    + '<div class="card-t">' + esc(p.name) + '</div>'
+    + '<div class="card-s">Week ' + p.week_index + ' &middot; ' + p.ticked + ' of ' + p.total
+    + ' jobs ticked (' + pct + '%)</div>'
+    + '</div></div>'
+
+    + '<div class="kpi-row" style="margin:0.8rem 0">'
+    + p.counters.map(function(c){
+        const hit = c.target > 0 && c.done >= c.target;
+        return '<div class="kpi"><div class="kpi-l">' + esc(c.label) + '</div>'
+          + '<div class="kpi-v"' + (hit ? ' style="color:#067647"' : '') + '>'
+          + (c.target > 0 ? c.done + '/' + esc(c.target_label) : String(c.done)) + '</div></div>';
+      }).join('')
+    + '</div>'
+
+    /* What she wrote. Her words, not a score. */
+    + (rep.saved
+        ? '<div class="ny-sec"><div class="ny-h">Her report this week</div>'
+          + '<div class="tbl-wrap"><table class="tbl"><tbody>'
+          + [['Videos posted', rep.videos_posted],
+             ['Top video views', Number(rep.top_video_views).toLocaleString('en-US')],
+             ['TikTok average watch time', rep.avg_watch_seconds + 's'],
+             ['New TikTok followers', rep.new_tiktok_followers],
+             ['New Instagram followers', rep.new_instagram_followers],
+             ['Stories posted', rep.stories_posted],
+             ['DMs and bookings from social', rep.dms_and_bookings],
+            ].map(function(r){ return '<tr><td>' + esc(r[0]) + '</td><td><b>' + esc(r[1]) + '</b></td></tr>'; }).join('')
+          + (rep.top_video_link
+              ? '<tr><td>Top video</td><td><a href="' + esc(rep.top_video_link) + '" target="_blank" rel="noopener">Open it</a></td></tr>'
+              : '')
+          + (rep.what_worked ? '<tr><td>What worked</td><td>' + esc(rep.what_worked) + '</td></tr>' : '')
+          + (rep.what_next ? '<tr><td>To try next week</td><td>' + esc(rep.what_next) + '</td></tr>' : '')
+          + '</tbody></table></div></div>'
+        : '<div class="ny-sub">No report for this week yet. She fills it in on Sunday.</div>')
+
+    /* The camera ladder, and the one control on this screen that changes
+       what she sees. */
+    + '<div class="ny-sec" style="margin-top:0.9rem"><div class="ny-h">Camera practice</div>'
+    + '<div class="ny-sub" style="margin-bottom:0.5rem">Step ' + p.ladder_step + ' of '
+    + (BC.ladder || []).length + ' &mdash; ' + esc(p.ladder_text) + '</div>'
+    + '<select class="btn btn-ghost btn-sm" onchange="bcLadder(' + p.member_id + ', this.value, this)" '
+    + 'style="max-width:100%;padding:0.4rem">'
+    + (BC.ladder || []).map(function(s, i){
+        return '<option value="' + (i + 1) + '"' + ((i + 1) === p.ladder_step ? ' selected' : '') + '>'
+          + (i + 1) + '. ' + esc(s) + '</option>';
+      }).join('')
+    + '</select>'
+    + '<span class="ny-sub" id="bc-lad-' + p.member_id + '" style="margin-left:0.5rem"></span>'
+    + '</div>'
+
+    /* Past weeks */
+    + (p.weeks && p.weeks.length
+        ? '<div class="ny-sec" style="margin-top:0.9rem"><div class="ny-h">Look back</div>'
+          + '<select class="btn btn-ghost btn-sm" onchange="bcWeek(' + p.member_id + ', this.value)" '
+          + 'style="max-width:100%;padding:0.4rem">'
+          + '<option value="">Pick a week&hellip;</option>'
+          + p.weeks.map(function(w){
+              return '<option value="' + esc(w.week_start) + '">'
+                + (w.current ? 'This week' : 'Week of ' + esc(w.label))
+                + ' · ' + w.done + '/' + w.total + ' done</option>';
+            }).join('')
+          + '</select><div id="bc-week-' + p.member_id + '"></div></div>'
+        : '')
+    + '</div>';
+}
+
+async function bcLadder(memberId, step, sel){
+  const note = document.getElementById('bc-lad-' + memberId);
+  if(sel) sel.disabled = true;
+  try{
+    const r = await api('/api/content?action=ladder', { method:'POST',
+      body: JSON.stringify({ member_id: memberId, step: Number(step) }) });
+    const d = await r.json();
+    if(sel) sel.disabled = false;
+    if(!r.ok || !d.ok){ if(note) note.textContent = d.error || 'That did not save.'; return; }
+    if(note) note.textContent = 'Saved — she has been told.';
+    const p = BC.people.find(function(x){ return String(x.member_id) === String(memberId); });
+    if(p){ p.ladder_step = d.step; p.ladder_text = d.text; }
+  }catch(_){
+    if(sel) sel.disabled = false;
+    if(note) note.textContent = 'No connection. Nothing was saved.';
+  }
+}
+
+async function bcWeek(memberId, week){
+  const el = document.getElementById('bc-week-' + memberId);
+  if(!el) return;
+  if(!week){ el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="ny-sub" style="padding:0.6rem 0">Loading&hellip;</div>';
+  try{
+    const r = await api('/api/content?action=admin_week&member_id=' + encodeURIComponent(memberId)
+      + '&week=' + encodeURIComponent(week));
+    const d = await r.json();
+    if(!r.ok){ el.innerHTML = '<div class="ny-sub">' + esc(d.error || 'Could not load that week.') + '</div>'; return; }
+    el.innerHTML = '<div class="ny-sub" style="margin:0.6rem 0 0.4rem"><b>' + esc(d.week_label) + '</b></div>'
+      + d.days.map(function(day){
+          return '<div class="ny-item"><div class="ny-row">'
+            + '<div class="ny-t">' + esc(day.label) + ' &middot; ' + esc(day.name) + '</div>'
+            + '<div class="ny-when">' + (day.total_count - day.open_count) + '/' + day.total_count + '</div>'
+            + '</div><div class="ny-sub">'
+            + day.items.filter(function(i){ return i.kind !== 'note'; }).map(function(i){
+                return (i.done ? '&#10003; ' : '&middot; ') + esc(i.title);
+              }).join('<br/>')
+            + '</div></div>';
+        }).join('');
+  }catch(_){ el.innerHTML = '<div class="ny-sub">No connection.</div>'; }
+}
+
+/* ── the idea banks ─────────────────────────────────────────────────── */
+async function bcOpenBank(bank){
+  BCBANK = bank;
+  const el = document.getElementById('bc-bank');
+  if(!el) return;
+  el.innerHTML = '<div class="card"><div class="ny-sub">Loading&hellip;</div></div>';
+  try{
+    const r = await api('/api/content?action=ideas&bank=' + encodeURIComponent(bank));
+    const d = await r.json();
+    if(!r.ok){ el.innerHTML = '<div class="card"><div class="ny-sub">'
+      + esc(d.error || 'Could not load that bank.') + '</div></div>'; return; }
+    bcRenderBank(d);
+  }catch(_){ el.innerHTML = '<div class="card"><div class="ny-sub">No connection.</div></div>'; }
+}
+
+function bcRenderBank(d){
+  const el = document.getElementById('bc-bank');
+  if(!el) return;
+  const all = (d.ideas || []).concat(d.done_this_week || []);
+  el.innerHTML = '<div class="card">'
+    + '<div class="card-h"><div><div class="card-t">' + esc(d.label) + '</div>'
+    + '<div class="card-s">' + (d.ideas || []).length + ' in front of her, ' + d.bank_left
+    + ' spare &middot; she sees ' + d.shows + ' at a time</div></div>'
+    + '<button class="btn btn-ghost btn-sm" onclick="bcCloseBank()">Close</button></div>'
+
+    + '<div style="margin:0.8rem 0">'
+    + '<button class="btn btn-gold btn-sm" onclick="bcAddForm(\'' + d.bank + '\')">+ Add an idea</button>'
+    + '</div><div id="bc-add"></div>'
+
+    + all.map(function(i){ return bcIdeaRow(i, d.bank); }).join('')
+    + '</div>';
+}
+
+function bcCloseBank(){
+  BCBANK = null;
+  const el = document.getElementById('bc-bank');
+  if(el) el.innerHTML = '';
+}
+
+function bcIdeaRow(i, bank){
+  const open = !!BCEDIT[i.id];
+  if(open){
+    return '<div class="ny-item" id="bc-i-' + i.id + '">'
+      + '<div class="ny-h">Editing</div>'
+      + bcField(i.id, 'title', 'Title', i.title)
+      + bcField(i.id, 'hook', 'Hook', i.hook)
+      + bcField(i.id, 'shots', 'Shots', i.shots, true)
+      + bcField(i.id, 'caption', 'Caption', i.caption, true)
+      + bcField(i.id, 'length', 'Length', i.length)
+      + '<div style="margin-top:0.6rem">'
+      + '<button class="btn btn-gold btn-sm" onclick="bcIdeaSave(' + i.id + ',\'' + bank + '\',this)">Save</button> '
+      + '<button class="btn btn-ghost btn-sm" onclick="bcEditToggle(' + i.id + ',\'' + bank + '\')">Cancel</button>'
+      + '</div></div>';
+  }
+  return '<div class="ny-item" id="bc-i-' + i.id + '">'
+    + '<div class="ny-row"><div class="ny-t">' + esc(i.title) + '</div>'
+    + '<div class="ny-when">' + esc(i.source) + (i.status === 'done' ? ' &middot; done' : '') + '</div></div>'
+    + (i.hook ? '<div class="ny-sub"><b>Hook</b> ' + esc(i.hook) + '</div>' : '')
+    + (i.shots ? '<div class="ny-sub">' + esc(i.shots) + '</div>' : '')
+    + '<div style="margin-top:0.45rem">'
+    + '<button class="btn btn-ghost btn-sm" onclick="bcEditToggle(' + i.id + ',\'' + bank + '\')">Edit</button> '
+    + '<button class="btn btn-ghost btn-sm" onclick="bcRetire(' + i.id + ',\'' + bank + '\',this)">Retire</button>'
+    + '</div></div>';
+}
+
+function bcField(id, key, label, val, big){
+  const common = 'id="bc-f-' + id + '-' + key + '" style="width:100%;margin-bottom:0.45rem;'
+    + 'padding:0.5rem;border:1px solid var(--border-hi);border-radius:8px;font-size:16px"';
+  return '<label class="ny-sub" style="display:block;margin-top:0.4rem">' + esc(label) + '</label>'
+    + (big ? '<textarea ' + common + ' rows="2">' + esc(val || '') + '</textarea>'
+           : '<input ' + common + ' value="' + esc(val || '') + '" />');
+}
+
+function bcEditToggle(id, bank){
+  BCEDIT[id] = !BCEDIT[id];
+  bcOpenBank(bank);
+}
+
+async function bcIdeaSave(id, bank, btn){
+  const v = function(k){ const e = document.getElementById('bc-f-' + id + '-' + k); return e ? e.value.trim() : undefined; };
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const r = await api('/api/content?action=idea_save', { method:'POST', body: JSON.stringify({
+      id: id, title: v('title'), hook: v('hook'), shots: v('shots'),
+      caption: v('caption'), length: v('length') }) });
+    const d = await r.json();
+    if(!r.ok || !d.ok){ btn.disabled = false; btn.textContent = 'Save';
+      alert(d.message || d.error || 'That did not save.'); return; }
+    BCEDIT[id] = false;
+    bcOpenBank(bank);
+  }catch(_){ btn.disabled = false; btn.textContent = 'Save'; alert('No connection. Nothing was saved.'); }
+}
+
+async function bcRetire(id, bank, btn){
+  btn.disabled = true; btn.textContent = 'Retiring…';
+  try{
+    const r = await api('/api/content?action=idea_retire', { method:'POST', body: JSON.stringify({ id: id }) });
+    const d = await r.json();
+    if(!r.ok || !d.ok){ btn.disabled = false; btn.textContent = 'Retire'; return; }
+    bcOpenBank(bank);
+  }catch(_){ btn.disabled = false; btn.textContent = 'Retire'; }
+}
+
+function bcAddForm(bank){
+  const el = document.getElementById('bc-add');
+  if(!el) return;
+  if(el.innerHTML){ el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="ny-item">'
+    + bcField('new', 'title', 'Title', '')
+    + bcField('new', 'hook', 'Hook — the first line on screen', '')
+    + bcField('new', 'shots', 'Shots', '', true)
+    + bcField('new', 'caption', 'Caption', '', true)
+    + bcField('new', 'length', 'Length', '')
+    + '<div style="margin-top:0.6rem">'
+    + '<button class="btn btn-gold btn-sm" onclick="bcAddSave(\'' + bank + '\',this)">Save the idea</button> '
+    + '<button class="btn btn-ghost btn-sm" onclick="bcAddForm(\'' + bank + '\')">Cancel</button>'
+    + '</div></div>';
+}
+
+async function bcAddSave(bank, btn){
+  const v = function(k){ const e = document.getElementById('bc-f-new-' + k); return e ? e.value.trim() : ''; };
+  if(!v('title')){ alert('Give it a title so she recognises it later.'); return; }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const r = await api('/api/content?action=idea_save', { method:'POST', body: JSON.stringify({
+      bank: bank, title: v('title'), hook: v('hook'), shots: v('shots'),
+      caption: v('caption'), length: v('length') }) });
+    const d = await r.json();
+    if(!r.ok || !d.ok){ btn.disabled = false; btn.textContent = 'Save the idea';
+      alert(d.message || d.error || 'That did not save.'); return; }
+    bcOpenBank(bank);
+    loadBriContent();
+  }catch(_){ btn.disabled = false; btn.textContent = 'Save the idea'; alert('No connection.'); }
+}
+
+async function bcReset(bank, btn){
+  btn.disabled = true; btn.textContent = 'Reopening…';
+  try{
+    const r = await api('/api/content?action=reset_bank', { method:'POST', body: JSON.stringify({ bank: bank }) });
+    const d = await r.json();
+    btn.disabled = false; btn.textContent = 'Reopen all';
+    if(!r.ok || !d.ok){ alert(d.error || 'That did not work.'); return; }
+    loadBriContent();
+  }catch(_){ btn.disabled = false; btn.textContent = 'Reopen all'; }
+}
+
+async function bcGenerate(bank, btn){
+  btn.disabled = true; btn.textContent = 'Writing…';
+  try{
+    const r = await api('/api/content?action=generate', { method:'POST',
+      body: JSON.stringify({ bank: bank, count: 10 }) });
+    const d = await r.json();
+    btn.disabled = false; btn.textContent = 'Write 10';
+    if(!r.ok || !d.ok){ alert(d.message || d.error || 'Nothing was written.'); return; }
+    alert(d.added + ' new ideas added to ' + bank + '.');
+    loadBriContent();
+  }catch(_){ btn.disabled = false; btn.textContent = 'Write 10'; alert('No connection.'); }
+}
 
 async function loadSocial(){
   const el = document.getElementById('sc-body');

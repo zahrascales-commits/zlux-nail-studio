@@ -103,6 +103,7 @@ app.all('/api/charge',           require('./_charge'));
 app.all('/api/settle',           require('./_settle'));
 app.all('/api/recap',            require('./_recap'));
 app.all('/api/social',           require('./_social'));
+app.all('/api/content',          require('./_content'));
 app.all('/api/bf',               require('./_bf'));
 app.all('/api/giftcards',        require('./_giftcards'));
 app.all('/api/social-connect',   require('./_social-connect'));

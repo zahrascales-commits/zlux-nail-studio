@@ -284,6 +284,17 @@ module.exports = async (req, res) => {
     }
   } catch (_) {}
 
+  /* ── BRI'S CONTENT WEEK, BUILT ON MONDAY ──
+     Her seven days are generated lazily the first time she opens the page,
+     so nothing depends on this. It runs anyway, for the weeks she never
+     opens — a week that was never built is a week Zahra cannot look back
+     at. Monday only, and ensureWeek does nothing if the week already
+     exists, so the second cron run of the day is harmless. */
+  let contentWeek = null;
+  try {
+    if (LA.getDay() === 1) contentWeek = await require('./_content').ensureWeekForAll();
+  } catch (_) {}
+
   /* ── GIFT CARDS DUE TODAY ──
      Dated by the buyer, so this is the only thing that makes the date
      mean anything. Overdue ones go as well: a cron that did not run must
@@ -318,5 +329,5 @@ module.exports = async (req, res) => {
   let alerts = [];
   try { alerts = await require('./_dashboard').notifyOwner(toOwner, fresh); } catch (_) {}
 
-  return res.json({ ok: true, sent, deposit_chase: depositChase, alerts, stripe_sweep: stripeSweep, deposit_audit: depositAudit, arrival_mail: arrivalMail, post_nudge: postNudge, gift_cards: gifts, recap_mail: recapMail && { to: recapMail.to, subject: recapMail.subject }, at: new Date().toISOString() });
+  return res.json({ ok: true, sent, deposit_chase: depositChase, alerts, stripe_sweep: stripeSweep, deposit_audit: depositAudit, arrival_mail: arrivalMail, post_nudge: postNudge, content_week: contentWeek, gift_cards: gifts, recap_mail: recapMail && { to: recapMail.to, subject: recapMail.subject }, at: new Date().toISOString() });
 };
